@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masrouf – Ferid & Saber</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
 :root{--bg:#f0f2f5;--card:#fff;--tx:#1a2634;--mu:#5a6b7c;--ac:#2d7fc1;--bd:#dce1e8;--hd:#eef2f7;--ok:#0e5c2b;--okb:#d1f0d6;--rd:#c0392b}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1117;--card:#1a1f2e;--tx:#e2e8f2;--mu:#7f93b5;--ac:#5aaae0;--bd:#2a3044;--hd:#1f2740;--ok:#4ec97a;--okb:#0d2e1a;--rd:#e07070}}
@@ -29,6 +30,10 @@ td.n{text-align:right}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{flex:1}
 .mu{color:var(--mu);font-size:11px;margin-top:6px}
 .hidden{display:none}
+#btnMode{padding:5px 10px;font-size:12px}
+.hact{display:flex;align-items:center;gap:6px;margin-left:auto}
+.saisie td,.saisie th{padding:4px}.saisie input{min-width:0}.saisie td.typ{font-weight:700;width:1%}
+body.m1 .typ,body.m1 .lp{display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20}
 .modal.hidden{display:none}
 .modal .box{background:var(--card);padding:20px;border-radius:12px;text-align:center}
@@ -41,7 +46,7 @@ td.n{text-align:right}
 .ig{position:relative}
 .ig input{padding-right:34px}
 .calcicon{position:absolute;right:4px;bottom:4px;width:27px;height:27px;border:0;background:var(--hd);border-radius:6px;cursor:pointer;display:none;align-items:center;justify-content:center;padding:3px}
-.calcicon img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.calcicon{color:var(--ac);font-size:16px}.calcicon i{pointer-events:none}
 .calcicon.show{display:flex}
 #calcModal .box{width:92vw;max-width:360px;padding:14px}
 #calcScreen{width:100%;height:52px;text-align:right;padding:8px 12px;font-size:24px;font-weight:700;background:var(--bg);border:2px solid var(--bd);border-radius:8px;color:var(--tx);margin-bottom:8px}
@@ -64,6 +69,17 @@ td.n{text-align:right}
   </div>
 </div>
 
+<div id="modeModal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="box">
+    <h3>Choisir le mode</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button type="button" onclick="setMode(1)">Mode 1 : Ferid et Saber chez leurs parents</button>
+      <button type="button" onclick="setMode(2)">Mode 2 : Ferid chez ses parents</button>
+      <button type="button" class="sec" disabled style="opacity:.5">Mode 3 : Saber chez ses parents (bientôt)</button>
+    </div>
+  </div>
+</div>
+
 <div id="calcModal" class="modal hidden">
   <div class="box">
     <input id="calcScreen" readonly value="0">
@@ -71,7 +87,7 @@ td.n{text-align:right}
       <button type="button" class="b-c" onclick="pressCalc('C')">C</button>
       <button type="button" class="b-op" onclick="pressCalc('(')">(</button>
       <button type="button" class="b-op" onclick="pressCalc(')')">)</button>
-      <button type="button" class="b-del" onclick="effacerCalc()">⌫</button>
+      <button type="button" class="b-del" onclick="effacerCalc()" aria-label="Effacer"><i class="bi bi-backspace"></i></button>
       <button type="button" class="b-num" onclick="pressCalc('7')">7</button>
       <button type="button" class="b-num" onclick="pressCalc('8')">8</button>
       <button type="button" class="b-num" onclick="pressCalc('9')">9</button>
@@ -98,8 +114,11 @@ td.n{text-align:right}
 </div>
 
 <header>
-  <h1>💸 Masrouf : Ferid &amp; Saber</h1>
-  <button class="badge" id="who" onclick="ouvrirModaleUser()">--</button>
+  <h1><i class="bi bi-cash-coin"></i> Masrouf : Ferid &amp; Saber</h1>
+  <div class="hact">
+    <button class="badge" id="who" onclick="ouvrirModaleUser()"><i class="bi bi-person-circle"></i> <span id="whoName">--</span></button>
+    <button type="button" id="btnMode" onclick="$('modeModal').classList.remove('hidden')">Mode</button>
+  </div>
 </header>
 
 <div class="wrap">
@@ -107,23 +126,24 @@ td.n{text-align:right}
     <h3 id="ft">Nouvelle dépense</h3>
     <div class="row">
       <div><label>Date</label><input type="date" id="date"></div>
-      <div><label>Type</label><select id="type"><option value="maison">Maison</option><option value="baba">Baba</option><option value="ommi">Ommi</option></select></div>
     </div>
     <div id="fF">
-      <div class="row">
-        <div><label>Dépense Ferid (DT)</label><div class="ig"><input type="number" step="0.001" id="ferid" onfocus="focusCalc('ferid')" onblur="blurCalc('ferid')"><button type="button" class="calcicon" id="ic-ferid" onmousedown="ouvrirCalc('ferid')"><img src="calculator.png" alt="calc"></button></div></div>
-        <div><label>Tickets</label><div class="ig"><input type="number" id="tickets" onfocus="focusCalc('tickets')" onblur="blurCalc('tickets')"><button type="button" class="calcicon" id="ic-tickets" onmousedown="ouvrirCalc('tickets')"><img src="calculator.png" alt="calc"></button></div></div>
-      </div>
+      <div class="tw" style="margin-top:8px"><table class="saisie"><thead><tr><th class="typ">Type</th><th>Dépense Ferid (DT)</th><th>Tickets</th></tr></thead><tbody>
+          <tr><td class="typ">Maison</td><td><div class="ig"><input type="number" step="0.001" id="ferid_maison" aria-label="Dépense Ferid Maison" onfocus="focusCalc('ferid_maison')" onblur="blurCalc('ferid_maison')"><button type="button" class="calcicon" id="ic-ferid_maison" onmousedown="ouvrirCalc('ferid_maison')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td><td><div class="ig"><input type="number" id="tickets_maison" aria-label="Tickets Maison" onfocus="focusCalc('tickets_maison')" onblur="blurCalc('tickets_maison')"><button type="button" class="calcicon" id="ic-tickets_maison" onmousedown="ouvrirCalc('tickets_maison')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
+          <tr class="lp"><td class="typ">Parents</td><td><div class="ig"><input type="number" step="0.001" id="ferid_parents" aria-label="Dépense Ferid Parents" onfocus="focusCalc('ferid_parents')" onblur="blurCalc('ferid_parents')"><button type="button" class="calcicon" id="ic-ferid_parents" onmousedown="ouvrirCalc('ferid_parents')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td><td><div class="ig"><input type="number" id="tickets_parents" aria-label="Tickets Parents" onfocus="focusCalc('tickets_parents')" onblur="blurCalc('tickets_parents')"><button type="button" class="calcicon" id="ic-tickets_parents" onmousedown="ouvrirCalc('tickets_parents')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
+      </tbody></table></div>
       <label>Argent donné à Saber (DT)</label>
-      <div class="ig"><input type="number" step="0.001" id="ferToSab" onfocus="focusCalc('ferToSab')" onblur="blurCalc('ferToSab')"><button type="button" class="calcicon" id="ic-ferToSab" onmousedown="ouvrirCalc('ferToSab')"><img src="calculator.png" alt="calc"></button></div>
+      <div class="ig"><input type="number" step="0.001" id="ferToSab" onfocus="focusCalc('ferToSab')" onblur="blurCalc('ferToSab')"><button type="button" class="calcicon" id="ic-ferToSab" onmousedown="ouvrirCalc('ferToSab')"><i class="bi bi-calculator"></i></button></div>
     </div>
     <div id="fS">
-      <label>Dépense Saber (DT)</label>
-      <div class="ig"><input type="number" step="0.001" id="saber" onfocus="focusCalc('saber')" onblur="blurCalc('saber')"><button type="button" class="calcicon" id="ic-saber" onmousedown="ouvrirCalc('saber')"><img src="calculator.png" alt="calc"></button></div>
+      <div class="tw" style="margin-top:8px"><table class="saisie"><thead><tr><th class="typ">Type</th><th>Dépense Saber (DT)</th></tr></thead><tbody>
+          <tr><td class="typ">Maison</td><td><div class="ig"><input type="number" step="0.001" id="saber_maison" aria-label="Dépense Saber Maison" onfocus="focusCalc('saber_maison')" onblur="blurCalc('saber_maison')"><button type="button" class="calcicon" id="ic-saber_maison" onmousedown="ouvrirCalc('saber_maison')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
+          <tr class="lp"><td class="typ">Parents</td><td><div class="ig"><input type="number" step="0.001" id="saber_parents" aria-label="Dépense Saber Parents" onfocus="focusCalc('saber_parents')" onblur="blurCalc('saber_parents')"><button type="button" class="calcicon" id="ic-saber_parents" onmousedown="ouvrirCalc('saber_parents')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
+      </tbody></table></div>
       <label>Argent donné à Ferid (DT)</label>
-      <div class="ig"><input type="number" step="0.001" id="sabToFer" onfocus="focusCalc('sabToFer')" onblur="blurCalc('sabToFer')"><button type="button" class="calcicon" id="ic-sabToFer" onmousedown="ouvrirCalc('sabToFer')"><img src="calculator.png" alt="calc"></button></div>
+      <div class="ig"><input type="number" step="0.001" id="sabToFer" onfocus="focusCalc('sabToFer')" onblur="blurCalc('sabToFer')"><button type="button" class="calcicon" id="ic-sabToFer" onmousedown="ouvrirCalc('sabToFer')"><i class="bi bi-calculator"></i></button></div>
     </div>
-    <div class="acts"><button id="bs" onclick="save()">Enregistrer</button><button class="sec" id="bc" style="display:none" onclick="reset()">Annuler</button></div>
+    <div class="acts"><button id="bs" onclick="save()"><i class="bi bi-check-lg"></i> Enregistrer</button><button class="sec" id="bc" style="display:none" onclick="reset()"><i class="bi bi-x-lg"></i> Annuler</button></div>
 
     <h3 style="margin-top:14px">Récapitulation</h3>
     <div class="tw"><table><thead><tr><th>Indicateur</th><th>Ferid</th><th>Saber</th></tr></thead><tbody id="recap"></tbody></table></div>
@@ -131,18 +151,26 @@ td.n{text-align:right}
 
   <section class="card big">
     <h3>Historique</h3>
-    <div class="tw"><table><thead><tr><th>Jour</th><th>Date</th><th>Type</th><th>Ferid</th><th>Tickets</th><th>Saber</th><th>Fer➔Sab</th><th>Sab➔Fer</th><th>Éditeur</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
-    <p class="mu" id="mode"></p>
+    <div class="tw"><table><thead><tr><th>Jour</th><th>Date</th><th class="typ">Type</th><th>Ferid</th><th>Tickets</th><th>Saber</th><th>Fer <i class="bi bi-arrow-right"></i> Sab</th><th>Sab <i class="bi bi-arrow-right"></i> Fer</th><th>Éditeur</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+    <p class="mu" id="etat"></p>
   </section>
 </div>
 <div id="msg"></div>
 
 <script>
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
-const TYPE_LABELS={maison:'Maison',baba:'Baba',ommi:'Ommi'};
+const TYPE_LABELS={maison:'Maison',parents:'Parents',baba:'Parents',ommi:'Parents'};
 const LS='masrouf_v2', LSU='masrouf_user';
 // Valeur d'un ticket, fixée dans le code (pas de champ dédié dans l'interface)
 const VALEUR_TICKET=3;
+// Mode 1 : part de Ferid dans les dépenses de chacun (le reste est pour Saber)
+const M1_PART_FERID_DEP_FERID=1/2;
+const M1_PART_FERID_DEP_SABER=0.55;
+const LSM='masrouf_mode';
+let mode=2;
+try{if(localStorage.getItem(LSM)==='1')mode=1}catch(e){}
+// Les lignes sans champ "mode" sont les anciennes saisies du mode 2
+const lignesDuMode=()=>rows.filter(r=>(r.mode||2)===mode);
 // URL du Web App Apps Script (voir Code.gs)
 const API_URL='https://script.google.com/macros/s/AKfycbxsPr9CIVA49-Y6XYQHctj_2L7gnFxf8b-u_hQ0Cb7CbGNalhqRwUUKu5LhD1ZQvqat/exec';
 let rows=[], user='', editId=null;
@@ -179,8 +207,8 @@ async function load(){
     const d=await r.json();
     if(d.error)throw new Error(d.error);
     rows=d.rows||[];
-    saveLocal();$('mode').textContent='Connecté au Web App.';render();
-  }catch(e){$('mode').textContent='Hors ligne / erreur de connexion — données locales affichées.';render()}
+    saveLocal();$('etat').textContent='Connecté au Web App.';render();
+  }catch(e){$('etat').textContent='Hors ligne / erreur de connexion — données locales affichées.';render()}
 }
 async function persistRow(r){
   try{const d=await appel({action:'upsert',row:r,utilisateur:user});rows=d.rows;saveLocal();render();return}
@@ -194,10 +222,26 @@ async function removeRow(id){
 }
 
 /* ---------- calcul du récap ---------- */
-function calcul(){
-  const M={F:0,S:0,tk:0}, P={F:0,S:0,tk:0}; // P = Baba + Ommi (même répartition 50/50)
+function conclusion(credit){ // >0 : Saber doit à Ferid
+  const a=Math.abs(credit);
+  return a<0.0005?'Comptes équilibrés':credit>0?`Saber doit ${fmt(a)} DT à Ferid`:`Ferid doit ${fmt(a)} DT à Saber`;
+}
+function calculMode1(){
+  let F=0,S=0,tk=0,fs=0,sf=0;
+  lignesDuMode().forEach(r=>{
+    const t=num(r.tickets)*VALEUR_TICKET;
+    tk+=t;F+=num(r.ferid)+t;S+=num(r.saber);
+    fs+=num(r.ferToSab);sf+=num(r.sabToFer);
+  });
+  const dF=[F*M1_PART_FERID_DEP_FERID,F*(1-M1_PART_FERID_DEP_FERID)];
+  const dS=[S*M1_PART_FERID_DEP_SABER,S*(1-M1_PART_FERID_DEP_SABER)];
+  const tot=[dF[0]+dS[0],dF[1]+dS[1]];
+  return {tk,F,S,dF,dS,tot,fs,sf,credit:F-tot[0]+fs-sf};
+}
+function calculMode2(){
+  const M={F:0,S:0,tk:0}, P={F:0,S:0,tk:0}; // P = Parents, anciens baba/ommi inclus (même répartition 50/50)
   let fs=0,sf=0;
-  rows.forEach(r=>{
+  lignesDuMode().forEach(r=>{
     const t=r.type==='maison'?M:P, tk=num(r.tickets)*VALEUR_TICKET;
     t.tk+=tk; t.F+=num(r.ferid)+tk; t.S+=num(r.saber);
     fs+=num(r.ferToSab); sf+=num(r.sabToFer);
@@ -205,34 +249,52 @@ function calcul(){
   const totM=M.F+M.S, totP=P.F+P.S;
   const partF=totM*2/3+totP/2, partS=totM/3+totP/2;
   const credit=(M.F+P.F-partF)+fs-sf; // >0 : Saber doit à Ferid
-  const a=Math.abs(credit);
-  const concl=a<0.0005?'Comptes équilibrés':credit>0?`Saber doit ${fmt(a)} DT à Ferid`:`Ferid doit ${fmt(a)} DT à Saber`;
-  return {M,P,partF,partS,concl};
+  return {M,P,partF,partS,fs,sf,credit};
+}
+
+// Somme des soldes des deux modes (>0 : Saber doit à Ferid)
+function soldeGeneral(){
+  const actuel=mode;
+  mode=1;const a=calculMode1().credit;
+  mode=2;const b=calculMode2().credit;
+  mode=actuel;
+  return a+b;
 }
 
 /* ---------- rendu ---------- */
 function render(){
-  const c=calcul();
   const L=(a,b,cc)=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${cc}</td></tr>`;
-  $('recap').innerHTML=
-    L('Valeur tickets maison',fmt(c.M.tk),'')+
-    L('Valeur tickets parents',fmt(c.P.tk),'')+
-    L('Tot dépenses maison',fmt(c.M.F),fmt(c.M.S))+
-    L('Tot dépenses parents',fmt(c.P.F),fmt(c.P.S))+
-    L('Parts dépenses',fmt(c.partF),fmt(c.partS))+
-    `<tr class="concl"><td style="text-align:left">Conclusion</td><td colspan="2">${c.concl}</td></tr>`;
-  const sorted=[...rows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.id||'').localeCompare(b.id||''));
+  const K=(a,v)=>`<tr class="concl"><td style="text-align:left">${a}</td><td colspan="2">${conclusion(v)}</td></tr>`;
+  let h,c;
+  if(mode===1){
+    c=calculMode1();
+    h=L('Valeur tickets',fmt(c.tk),'')+
+      L('Tot dépenses',fmt(c.F),fmt(c.S))+
+      L('Parts dép Ferid',fmt(c.dF[0]),fmt(c.dF[1]))+
+      L('Parts dép Saber',fmt(c.dS[0]),fmt(c.dS[1]))+
+      L('Parts totales',fmt(c.tot[0]),fmt(c.tot[1]));
+  }else{
+    c=calculMode2();
+    h=L('Valeur tickets maison',fmt(c.M.tk),'')+
+      L('Valeur tickets parents',fmt(c.P.tk),'')+
+      L('Tot dépenses maison',fmt(c.M.F),fmt(c.M.S))+
+      L('Tot dépenses parents',fmt(c.P.F),fmt(c.P.S))+
+      L('Parts totales',fmt(c.partF),fmt(c.partS));
+  }
+  h+=L('Fer <i class="bi bi-arrow-left-right"></i> Saber',fmt(c.fs),fmt(c.sf));
+  $('recap').innerHTML=h+`${K('Conclusion Mode '+mode,c.credit)}${K('Conclusion générale',soldeGeneral())}`;
+  const sorted=[...lignesDuMode()].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.id||'').localeCompare(b.id||''));
   $('hist').innerHTML=sorted.length?'':'<tr><td colspan="10" style="text-align:center;padding:14px;color:var(--mu)">Aucune dépense.</td></tr>';
   sorted.forEach(r=>{
     const tr=document.createElement('tr');
     const own=r.editeur===user;
-    tr.innerHTML=`<td><b>${jourDe(r.date)}</b></td><td>${dfr(r.date)}</td><td>${r.type?(TYPE_LABELS[r.type]||'Maison'):'-'}</td>
+    tr.innerHTML=`<td><b>${r.jour||jourDe(r.date)}</b></td><td>${dfr(r.date)}</td><td class="typ">${r.type?(TYPE_LABELS[r.type]||'Maison'):'-'}</td>
       <td class="n">${fmt(num(r.ferid))}</td><td class="n">${num(r.tickets)}</td><td class="n">${fmt(num(r.saber))}</td>
       <td class="n">${fmt(num(r.ferToSab))}</td><td class="n">${fmt(num(r.sabToFer))}</td><td>${r.editeur||'-'}</td><td></td>`;
     if(own){
       const td=tr.lastElementChild;
-      const b1=document.createElement('button');b1.textContent='✎';b1.style.padding='3px 8px';b1.style.fontSize='12px';b1.onclick=()=>startEdit(r.id);
-      const b2=document.createElement('button');b2.textContent='🗑';b2.className='rd';b2.style.padding='3px 8px';b2.style.fontSize='12px';b2.style.marginLeft='4px';
+      const b1=document.createElement('button');b1.innerHTML='<i class="bi bi-pencil"></i>';b1.title='Modifier';b1.style.padding='3px 8px';b1.style.fontSize='12px';b1.onclick=()=>startEdit(r.id);
+      const b2=document.createElement('button');b2.innerHTML='<i class="bi bi-trash"></i>';b2.title='Supprimer';b2.className='rd';b2.style.padding='3px 8px';b2.style.fontSize='12px';b2.style.marginLeft='4px';
       b2.onclick=async()=>{
         if(!confirm('Supprimer cette dépense ?'))return;
         b2.disabled=true;toast('Suppression en cours...',true);
@@ -310,49 +372,71 @@ document.addEventListener('keydown',e=>{
 function ouvrirModaleUser(){$('userModal').classList.remove('hidden')}
 function setUser(n){
   user=n;try{localStorage.setItem(LSU,n)}catch(e){}
-  $('who').textContent=n;
+  $('whoName').textContent=n;
   $('fF').style.display=n==='Saber'?'none':'block';
   $('fS').style.display=n==='Ferid'?'none':'block';
   $('userModal').classList.add('hidden');
   render();
 }
 
+/* ---------- mode ---------- */
+function appliquerMode(){
+  document.body.classList.toggle('m1',mode===1);
+  $('btnMode').innerHTML='<i class="bi bi-sliders"></i> Mode '+mode+' <i class="bi bi-chevron-down"></i>';
+}
+function setMode(m){
+  mode=m;try{localStorage.setItem(LSM,m)}catch(e){}
+  $('modeModal').classList.add('hidden');
+  appliquerMode();reset();render();
+}
+
 /* ---------- formulaire ---------- */
+const TYPES=['maison','parents'];
+const CHAMPS=[...TYPES.flatMap(t=>['ferid_'+t,'tickets_'+t,'saber_'+t]),'ferToSab','sabToFer'];
 function reset(){
-  editId=null;['ferid','tickets','saber','ferToSab','sabToFer'].forEach(i=>$(i).value='');
-  $('date').value=new Date().toISOString().slice(0,10);$('type').value='maison';
-  $('ft').textContent='Nouvelle dépense';$('bs').textContent='Enregistrer';$('bc').style.display='none';
+  editId=null;CHAMPS.forEach(i=>$(i).value='');
+  $('date').value=new Date().toISOString().slice(0,10);
+  $('ft').textContent='Nouvelle dépense';$('bs').innerHTML='<i class="bi bi-check-lg"></i> Enregistrer';$('bc').style.display='none';
 }
 function startEdit(id){
   const r=rows.find(x=>x.id===id);if(!r)return;
-  editId=id;$('date').value=r.date;$('type').value=r.type||'maison';
-  $('ferid').value=r.ferid||'';$('tickets').value=r.tickets||'';$('saber').value=r.saber||'';
+  reset();editId=id;$('date').value=r.date;
+  const t=mode===1||!r.type||r.type==='maison'?'maison':'parents';
+  $('ferid_'+t).value=r.ferid||'';$('tickets_'+t).value=r.tickets||'';$('saber_'+t).value=r.saber||'';
   $('ferToSab').value=r.ferToSab||'';$('sabToFer').value=r.sabToFer||'';
-  $('ft').textContent='Correction';$('bs').textContent='Corriger';$('bc').style.display='';
+  $('ft').textContent='Correction';$('bs').innerHTML='<i class="bi bi-check-lg"></i> Corriger';$('bc').style.display='';
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function save(){
   if(!user){toast('Choisissez d\'abord qui vous êtes');ouvrirModaleUser();return}
-  const r={id:editId||uid(),date:$('date').value,type:$('type').value,
-    ferid:user==='Ferid'?num($('ferid').value):0,tickets:user==='Ferid'?num($('tickets').value):0,
-    saber:user==='Saber'?num($('saber').value):0,
-    ferToSab:user==='Ferid'?num($('ferToSab').value):0,sabToFer:user==='Saber'?num($('sabToFer').value):0,
-    editeur:user};
-  if(!r.date){toast('Date manquante');return}
-  if(!(r.ferid||r.tickets||r.saber||r.ferToSab||r.sabToFer)){toast('Aucune donnée à enregistrer');return}
-  const wasEdit=!!editId;
-  const aDepense=r.ferid||r.tickets||r.saber; // dépense = maison/baba/ommi ; sans dépense, le type n'a pas de sens
-  r.type=aDepense?$('type').value:'';
+  const date=$('date').value;
+  if(!date){toast('Date manquante');return}
+  const F=user==='Ferid', S=user==='Saber';
+  // Une ligne enregistrée par type rempli (mode 1 : pas de type, ligne "maison" seule)
+  const lignes=(mode===2?TYPES:['maison']).map(t=>({type:mode===2?t:'',
+    ferid:F?num($('ferid_'+t).value):0,tickets:F?num($('tickets_'+t).value):0,
+    saber:S?num($('saber_'+t).value):0,ferToSab:0,sabToFer:0}))
+    .filter(l=>l.ferid||l.tickets||l.saber);
+  const fs=F?num($('ferToSab').value):0, sf=S?num($('sabToFer').value):0;
+  if(!lignes.length){
+    if(!(fs||sf)){toast('Aucune donnée à enregistrer');return}
+    lignes.push({type:'',ferid:0,tickets:0,saber:0,ferToSab:0,sabToFer:0}); // argent seul : sans type
+  }
+  // En correction, la ligne du type d'origine garde l'id
+  const id=editId, ancien=id&&rows.find(x=>x.id===id);
+  if(ancien){const o=ancien.type==='maison'?'maison':'parents';lignes.sort((a,b)=>(b.type===o)-(a.type===o))}
+  lignes[0].ferToSab=fs;lignes[0].sabToFer=sf; // compté une seule fois
   $('bs').disabled=true;
-  toast(wasEdit?'Correction en cours...':'Enregistrement en cours...',true);
-  await persistRow(r);
+  toast(id?'Correction en cours...':'Enregistrement en cours...',true);
+  for(let i=0;i<lignes.length;i++)
+    await persistRow({id:i===0&&id?id:uid(),mode:mode,date:date,...lignes[i],editeur:user});
   $('bs').disabled=false;
   reset();
-  toast(wasEdit?'Dépense corrigée !':'Dépense enregistrée !');
+  toast(id?'Dépense corrigée !':'Dépense enregistrée !');
 }
 
 /* ---------- démarrage ---------- */
-loadLocal();reset();
+loadLocal();appliquerMode();reset();
 (function(){
   let u='';try{u=localStorage.getItem(LSU)||''}catch(e){}
   if(u)setUser(u);else ouvrirModaleUser();
