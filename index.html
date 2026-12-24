@@ -30,14 +30,19 @@ td.n{text-align:right}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{flex:1}
 .mu{color:var(--mu);font-size:11px;margin-top:6px}
 .hidden{display:none}
-#btnMode{padding:5px 10px;font-size:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--ac)}
+button.ico{background:none;border:0;padding:3px 6px;font-size:16px;color:var(--ac)}
+button.ico.del{color:var(--rd)}
+header button.ico{font-size:20px}
+.modal .modebtn:hover,.modal .modebtn.sel,.modal .userbtn.sel{border-color:var(--ac)}
+.modal .modebtn{background:transparent;color:var(--tx);border:2px solid var(--bd);padding:10px}
 .hact{display:flex;align-items:center;gap:6px;margin-left:auto}
 .saisie td,.saisie th{padding:4px}.saisie input{min-width:0}.saisie td.typ{font-weight:700;width:1%}
 body.m1 .typ,body.m1 .lp{display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20}
 .modal.hidden{display:none}
 .modal .box{background:var(--card);padding:20px;border-radius:12px;text-align:center}
-.modal h3{border:0;margin-bottom:14px}
+.modal h3{border:0;margin:-12px 0 14px;padding:0 28px 0 0;line-height:26px;text-align:left}
 .modal .row{gap:14px}
 .modal button{padding:14px 24px;font-size:15px}
 .modal .userbtn{padding:10px 16px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;color:var(--tx);border:2px solid var(--bd)}
@@ -55,27 +60,25 @@ body.m1 .typ,body.m1 .lp{display:none}
 .calc-grid .b-op{background:#34495e}.calc-grid .b-num{background:#7f8c8d}.calc-grid .b-c{background:#c0392b}
 .calc-grid .b-eq{background:#27ae60}.calc-grid .b-del{background:#dab600}
 .calc-ok{margin-top:8px;width:100%;padding:12px;font-size:16px;background:#27ae60}
+th{text-align:left}
+.modal .box{position:relative}
+.modal button.croix{position:absolute;top:8px;right:8px;background:none;color:var(--mu);padding:2px 6px;font-size:22px;line-height:1}
 </style>
 </head>
 <body>
 
-<div id="userModal" class="modal hidden">
+<div id="regModal" class="modal hidden" onclick="if(event.target===this)fermerReglages()">
   <div class="box">
-    <h3>Qui est-ce ?</h3>
+    <button type="button" class="croix" onclick="fermerReglages()" title="Fermer" aria-label="Fermer">&times;</button>
+    <h3>Réglage</h3>
     <div class="row">
-      <button class="userbtn" onclick="setUser('Ferid')"><img src="ferico.png" alt="Ferid">Ferid</button>
-      <button class="userbtn" onclick="setUser('Saber')"><img src="sabico.png" alt="Saber">Saber</button>
+      <button type="button" class="userbtn" id="u-Ferid" onclick="setUser('Ferid')"><img src="ferico.png" alt="Ferid">Ferid</button>
+      <button type="button" class="userbtn" id="u-Saber" onclick="setUser('Saber')"><img src="sabico.png" alt="Saber">Saber</button>
     </div>
-  </div>
-</div>
-
-<div id="modeModal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="box">
-    <h3>Choisir le mode</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <button type="button" onclick="setMode(1)">Mode 1 : Ferid et Saber chez leurs parents</button>
-      <button type="button" onclick="setMode(2)">Mode 2 : Ferid chez ses parents</button>
-      <button type="button" class="sec" disabled style="opacity:.5">Mode 3 : Saber chez ses parents (bientôt)</button>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+      <button type="button" class="modebtn" id="m-1" onclick="setMode(1)">Mode 1 : Ferid et Saber chez leurs parents</button>
+      <button type="button" class="modebtn" id="m-2" onclick="setMode(2)">Mode 2 : Ferid chez ses parents</button>
+      <button type="button" class="modebtn" id="m-3" onclick="setMode(3)">Mode 3 : Saber chez ses parents</button>
     </div>
   </div>
 </div>
@@ -116,8 +119,8 @@ body.m1 .typ,body.m1 .lp{display:none}
 <header>
   <h1><i class="bi bi-cash-coin"></i> Masrouf : Ferid &amp; Saber</h1>
   <div class="hact">
-    <button class="badge" id="who" onclick="ouvrirModaleUser()"><i class="bi bi-person-circle"></i> <span id="whoName">--</span></button>
-    <button type="button" id="btnMode" onclick="$('modeModal').classList.remove('hidden')">Mode</button>
+    <span class="lbl" id="lblSession"></span>
+    <button type="button" class="ico" onclick="ouvrirReglages()" title="Réglages" aria-label="Réglages"><i class="bi bi-gear"></i></button>
   </div>
 </header>
 
@@ -126,22 +129,26 @@ body.m1 .typ,body.m1 .lp{display:none}
     <h3 id="ft">Nouvelle dépense</h3>
     <div class="row">
       <div><label>Date</label><input type="date" id="date"></div>
+      <div id="gF">
+      <label>Argent donné à Saber (DT)</label>
+      <div class="ig"><input type="number" step="0.001" id="ferToSab" onfocus="focusCalc('ferToSab')" onblur="blurCalc('ferToSab')"><button type="button" class="calcicon" id="ic-ferToSab" onmousedown="ouvrirCalc('ferToSab')"><i class="bi bi-calculator"></i></button></div>
+      </div>
+      <div id="gS">
+      <label>Argent donné à Ferid (DT)</label>
+      <div class="ig"><input type="number" step="0.001" id="sabToFer" onfocus="focusCalc('sabToFer')" onblur="blurCalc('sabToFer')"><button type="button" class="calcicon" id="ic-sabToFer" onmousedown="ouvrirCalc('sabToFer')"><i class="bi bi-calculator"></i></button></div>
+      </div>
     </div>
     <div id="fF">
       <div class="tw" style="margin-top:8px"><table class="saisie"><thead><tr><th class="typ">Type</th><th>Dépense Ferid (DT)</th><th>Tickets</th></tr></thead><tbody>
           <tr><td class="typ">Maison</td><td><div class="ig"><input type="number" step="0.001" id="ferid_maison" aria-label="Dépense Ferid Maison" onfocus="focusCalc('ferid_maison')" onblur="blurCalc('ferid_maison')"><button type="button" class="calcicon" id="ic-ferid_maison" onmousedown="ouvrirCalc('ferid_maison')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td><td><div class="ig"><input type="number" id="tickets_maison" aria-label="Tickets Maison" onfocus="focusCalc('tickets_maison')" onblur="blurCalc('tickets_maison')"><button type="button" class="calcicon" id="ic-tickets_maison" onmousedown="ouvrirCalc('tickets_maison')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
           <tr class="lp"><td class="typ">Parents</td><td><div class="ig"><input type="number" step="0.001" id="ferid_parents" aria-label="Dépense Ferid Parents" onfocus="focusCalc('ferid_parents')" onblur="blurCalc('ferid_parents')"><button type="button" class="calcicon" id="ic-ferid_parents" onmousedown="ouvrirCalc('ferid_parents')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td><td><div class="ig"><input type="number" id="tickets_parents" aria-label="Tickets Parents" onfocus="focusCalc('tickets_parents')" onblur="blurCalc('tickets_parents')"><button type="button" class="calcicon" id="ic-tickets_parents" onmousedown="ouvrirCalc('tickets_parents')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
       </tbody></table></div>
-      <label>Argent donné à Saber (DT)</label>
-      <div class="ig"><input type="number" step="0.001" id="ferToSab" onfocus="focusCalc('ferToSab')" onblur="blurCalc('ferToSab')"><button type="button" class="calcicon" id="ic-ferToSab" onmousedown="ouvrirCalc('ferToSab')"><i class="bi bi-calculator"></i></button></div>
     </div>
     <div id="fS">
       <div class="tw" style="margin-top:8px"><table class="saisie"><thead><tr><th class="typ">Type</th><th>Dépense Saber (DT)</th></tr></thead><tbody>
           <tr><td class="typ">Maison</td><td><div class="ig"><input type="number" step="0.001" id="saber_maison" aria-label="Dépense Saber Maison" onfocus="focusCalc('saber_maison')" onblur="blurCalc('saber_maison')"><button type="button" class="calcicon" id="ic-saber_maison" onmousedown="ouvrirCalc('saber_maison')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
           <tr class="lp"><td class="typ">Parents</td><td><div class="ig"><input type="number" step="0.001" id="saber_parents" aria-label="Dépense Saber Parents" onfocus="focusCalc('saber_parents')" onblur="blurCalc('saber_parents')"><button type="button" class="calcicon" id="ic-saber_parents" onmousedown="ouvrirCalc('saber_parents')" aria-label="Calculatrice"><i class="bi bi-calculator"></i></button></div></td></tr>
       </tbody></table></div>
-      <label>Argent donné à Ferid (DT)</label>
-      <div class="ig"><input type="number" step="0.001" id="sabToFer" onfocus="focusCalc('sabToFer')" onblur="blurCalc('sabToFer')"><button type="button" class="calcicon" id="ic-sabToFer" onmousedown="ouvrirCalc('sabToFer')"><i class="bi bi-calculator"></i></button></div>
     </div>
     <div class="acts"><button id="bs" onclick="save()"><i class="bi bi-check-lg"></i> Enregistrer</button><button class="sec" id="bc" style="display:none" onclick="reset()"><i class="bi bi-x-lg"></i> Annuler</button></div>
 
@@ -151,7 +158,7 @@ body.m1 .typ,body.m1 .lp{display:none}
 
   <section class="card big">
     <h3>Historique</h3>
-    <div class="tw"><table><thead><tr><th>Jour</th><th>Date</th><th class="typ">Type</th><th>Ferid</th><th>Tickets</th><th>Saber</th><th>Fer <i class="bi bi-arrow-right"></i> Sab</th><th>Sab <i class="bi bi-arrow-right"></i> Fer</th><th>Éditeur</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Jour</th><th>Date</th><th class="typ">Type</th><th>Ferid</th><th>Tickets</th><th>Saber</th><th>Fer <i class="bi bi-arrow-right"></i> Sab</th><th>Sab <i class="bi bi-arrow-right"></i> Fer</th><th>Éditeur</th><th>Actions</th></tr></thead><tbody id="hist"></tbody></table></div>
     <p class="mu" id="etat"></p>
   </section>
 </div>
@@ -168,7 +175,7 @@ const M1_PART_FERID_DEP_FERID=1/2;
 const M1_PART_FERID_DEP_SABER=0.55;
 const LSM='masrouf_mode';
 let mode=2;
-try{if(localStorage.getItem(LSM)==='1')mode=1}catch(e){}
+try{const m=+localStorage.getItem(LSM);if([1,2,3].includes(m))mode=m}catch(e){}
 // Les lignes sans champ "mode" sont les anciennes saisies du mode 2
 const lignesDuMode=()=>rows.filter(r=>(r.mode||2)===mode);
 // URL du Web App Apps Script (voir Code.gs)
@@ -247,18 +254,21 @@ function calculMode2(){
     fs+=num(r.ferToSab); sf+=num(r.sabToFer);
   });
   const totM=M.F+M.S, totP=P.F+P.S;
-  const partF=totM*2/3+totP/2, partS=totM/3+totP/2;
+  // Maison : 2/3 pour celui qui vit chez ses parents (Ferid en mode 2, Saber en mode 3), 1/3 pour l'autre
+  const pF=mode===3?1/3:2/3;
+  const partF=totM*pF+totP/2, partS=totM*(1-pF)+totP/2;
   const credit=(M.F+P.F-partF)+fs-sf; // >0 : Saber doit à Ferid
   return {M,P,partF,partS,fs,sf,credit};
 }
 
-// Somme des soldes des deux modes (>0 : Saber doit à Ferid)
+// Somme des soldes des trois modes (>0 : Saber doit à Ferid)
 function soldeGeneral(){
   const actuel=mode;
   mode=1;const a=calculMode1().credit;
   mode=2;const b=calculMode2().credit;
+  mode=3;const c=calculMode2().credit; // même calcul, parts inversées
   mode=actuel;
-  return a+b;
+  return a+b+c;
 }
 
 /* ---------- rendu ---------- */
@@ -293,8 +303,8 @@ function render(){
       <td class="n">${fmt(num(r.ferToSab))}</td><td class="n">${fmt(num(r.sabToFer))}</td><td>${r.editeur||'-'}</td><td></td>`;
     if(own){
       const td=tr.lastElementChild;
-      const b1=document.createElement('button');b1.innerHTML='<i class="bi bi-pencil"></i>';b1.title='Modifier';b1.style.padding='3px 8px';b1.style.fontSize='12px';b1.onclick=()=>startEdit(r.id);
-      const b2=document.createElement('button');b2.innerHTML='<i class="bi bi-trash"></i>';b2.title='Supprimer';b2.className='rd';b2.style.padding='3px 8px';b2.style.fontSize='12px';b2.style.marginLeft='4px';
+      const b1=document.createElement('button');b1.innerHTML='<i class="bi bi-pencil"></i>';b1.title='Éditer';b1.className='ico';b1.onclick=()=>startEdit(r.id);
+      const b2=document.createElement('button');b2.innerHTML='<i class="bi bi-trash"></i>';b2.title='Supprimer';b2.className='ico del';
       b2.onclick=async()=>{
         if(!confirm('Supprimer cette dépense ?'))return;
         b2.disabled=true;toast('Suppression en cours...',true);
@@ -369,25 +379,31 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- utilisateur ---------- */
-function ouvrirModaleUser(){$('userModal').classList.remove('hidden')}
+function majLabel(){$('lblSession').textContent=(user?user+' en mode ':'Mode ')+mode}
+function marquer(){
+  ['Ferid','Saber'].forEach(n=>$('u-'+n).classList.toggle('sel',n===user));
+  [1,2,3].forEach(m=>$('m-'+m).classList.toggle('sel',m===mode));
+}
+function ouvrirReglages(){marquer();$('regModal').classList.remove('hidden')}
+function fermerReglages(){$('regModal').classList.add('hidden')}
 function setUser(n){
   user=n;try{localStorage.setItem(LSU,n)}catch(e){}
-  $('whoName').textContent=n;
+  majLabel();
   $('fF').style.display=n==='Saber'?'none':'block';
   $('fS').style.display=n==='Ferid'?'none':'block';
-  $('userModal').classList.add('hidden');
-  render();
+  $('gF').style.display=n==='Saber'?'none':'block';
+  $('gS').style.display=n==='Ferid'?'none':'block';
+  marquer();render();
 }
 
 /* ---------- mode ---------- */
 function appliquerMode(){
   document.body.classList.toggle('m1',mode===1);
-  $('btnMode').innerHTML='<i class="bi bi-sliders"></i> Mode '+mode+' <i class="bi bi-chevron-down"></i>';
+  majLabel();
 }
 function setMode(m){
   mode=m;try{localStorage.setItem(LSM,m)}catch(e){}
-  $('modeModal').classList.add('hidden');
-  appliquerMode();reset();render();
+  appliquerMode();marquer();reset();render();
 }
 
 /* ---------- formulaire ---------- */
@@ -408,12 +424,12 @@ function startEdit(id){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function save(){
-  if(!user){toast('Choisissez d\'abord qui vous êtes');ouvrirModaleUser();return}
+  if(!user){toast('Choisissez d\'abord qui vous êtes');ouvrirReglages();return}
   const date=$('date').value;
   if(!date){toast('Date manquante');return}
   const F=user==='Ferid', S=user==='Saber';
   // Une ligne enregistrée par type rempli (mode 1 : pas de type, ligne "maison" seule)
-  const lignes=(mode===2?TYPES:['maison']).map(t=>({type:mode===2?t:'',
+  const lignes=(mode===1?['maison']:TYPES).map(t=>({type:mode===1?'':t,
     ferid:F?num($('ferid_'+t).value):0,tickets:F?num($('tickets_'+t).value):0,
     saber:S?num($('saber_'+t).value):0,ferToSab:0,sabToFer:0}))
     .filter(l=>l.ferid||l.tickets||l.saber);
@@ -439,7 +455,7 @@ async function save(){
 loadLocal();appliquerMode();reset();
 (function(){
   let u='';try{u=localStorage.getItem(LSU)||''}catch(e){}
-  if(u)setUser(u);else ouvrirModaleUser();
+  if(u)setUser(u);else ouvrirReglages();
 })();
 render();
 load();
